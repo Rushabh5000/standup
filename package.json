@@ -1,9 +1,9 @@
 {
-  "name": "@rushabh5000/standup",
+  "name": "@lowdep/standup",
   "version": "1.0.0",
   "description": "Cross-platform CLI standup report from your local git repos — works on Windows, Mac, Linux, zero dependencies",
   "bin": {
-    "standup": "./bin/standup.js"
+    "standup": "bin/standup.js"
   },
   "keywords": [
     "standup",
@@ -30,8 +30,18 @@
   "engines": {
     "node": ">=14"
   },
+  "files": [
+    "bin/"
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Rushabh5000/standup"
+    "url": "git+https://github.com/Rushabh5000/standup.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Rushabh5000/standup/issues"
+  },
+  "homepage": "https://github.com/Rushabh5000/standup#readme",
+  "publishConfig": {
+    "access": "public"
   }
 }
