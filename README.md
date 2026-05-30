@@ -1,5 +1,8 @@
 # standup
 
+![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![Node](https://img.shields.io/badge/node-%3E%3D14-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
+
+
 Cross-platform CLI that generates your daily standup report from local git repos.
 
 Scans all registered repo directories, collects yesterday's commits (by you), and shows uncommitted work-in-progress. Outputs a plain-text or markdown report you can paste straight into Slack, Teams, or Notion.
@@ -147,3 +150,19 @@ You can edit this file directly. `scan` entries can be:
 ## License
 
 MIT
+
+---
+
+## Keywords
+
+`git standup` · `daily standup` · `standup report` · `git log summary` · `git-standup alternative` · `what did i do` · `daily report` · `team standup` · `cross-platform` · `zero dependencies`
+
+---
+
+<div align="center">
+
+**Built to solve, shared to help — Rushabh Shah 🛠️✨**
+
+<sub>One of 40+ zero-dependency developer CLI tools — no <code>node_modules</code>, ever.</sub>
+
+</div>
