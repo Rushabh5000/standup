@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-const { execSync, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 const path   = require('path');
 const fs     = require('fs');
 const os     = require('os');
@@ -40,25 +40,20 @@ function isGitRepo(dir) {
   return fs.existsSync(path.join(dir, '.git'));
 }
 
-function git(cwd, args) {
-  try {
-    return execSync(`git ${args}`, {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-  } catch {
-    return '';
-  }
+function git(cwd, ...args) {
+  const r = spawnSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  return r.status === 0 ? r.stdout.trim() : '';
 }
 
 function getCommits(repoDir, author, since, until) {
-  const sinceStr = since ? `--after="${since} 00:00:00"` : '';
-  const untilStr = until ? `--before="${until} 23:59:59"` : '';
-  const raw = git(
-    repoDir,
-    `log --oneline --no-merges --author="${author}" ${sinceStr} ${untilStr} --format="%H|||%s|||%ai"`
-  );
+  const gitArgs = ['log', '--oneline', '--no-merges', `--author=${author}`, '--format=%H|||%s|||%ai'];
+  if (since) gitArgs.push(`--after=${since} 00:00:00`);
+  if (until) gitArgs.push(`--before=${until} 23:59:59`);
+  const raw = git(repoDir, ...gitArgs);
   if (!raw) return [];
   return raw.split('\n').filter(Boolean).map(line => {
     const [, subject, date] = line.split('|||');
@@ -67,8 +62,8 @@ function getCommits(repoDir, author, since, until) {
 }
 
 function getWIP(repoDir) {
-  const branch = git(repoDir, 'rev-parse --abbrev-ref HEAD');
-  const status = git(repoDir, 'status --short');
+  const branch = git(repoDir, 'rev-parse', '--abbrev-ref', 'HEAD');
+  const status = git(repoDir, 'status', '--short');
   const staged   = (status.match(/^[MADRC]/gm) || []).length;
   const unstaged = (status.match(/^\s[MDRC]/gm) || []).length;
   const untracked = (status.match(/^\?\?/gm) || []).length;
@@ -77,7 +72,7 @@ function getWIP(repoDir) {
 }
 
 function getGitUser(repoDir) {
-  return git(repoDir, 'config user.name') || git(repoDir, 'config --global user.name');
+  return git(repoDir, 'config', 'user.name') || git(repoDir, 'config', '--global', 'user.name');
 }
 
 // ─── Repo discovery ───────────────────────────────────────────────────────────
@@ -121,9 +116,14 @@ const green = t => c('32', t);
 const yellow = t => c('33', t);
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
-const args      = process.argv.slice(2);
-const flags     = new Set(args.filter(a => a.startsWith('-')));
-const positional = args.filter(a => !a.startsWith('-'));
+const args        = process.argv.slice(2);
+const VALUE_FLAGS  = new Set(['--author', '--since']);
+const flags       = new Set(args.filter(a => a.startsWith('-')));
+const positional  = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i].startsWith('-')) { if (VALUE_FLAGS.has(args[i])) i++; }
+  else positional.push(args[i]);
+}
 
 if (flags.has('--help') || flags.has('-h')) {
   console.log(`

@@ -1,6 +1,6 @@
 {
   "name": "@lowdep/standup",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cross-platform CLI standup report from your local git repos — works on Windows, Mac, Linux, zero dependencies",
   "bin": {
     "standup": "bin/standup.js"
